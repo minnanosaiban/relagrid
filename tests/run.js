@@ -6,7 +6,7 @@ var assert = require('assert');
 
 global.window = global;
 global.RelaGrid = {};
-['icons', 'colors', 'model', 'parser', 'serializer', 'samples'].forEach(function (f) {
+['icons', 'colors', 'model', 'parser', 'serializer', 'd2', 'samples'].forEach(function (f) {
   require(path.join(__dirname, '..', 'js', f + '.js'));
 });
 var RG = global.RelaGrid;
@@ -80,6 +80,87 @@ test('nextElementId picks the first unused id', function () {
   var items = [{ id: 'edge1' }, { id: 'edge3' }];
   assert.strictEqual(RG.model.nextElementId(items, 'edge'), 'edge2');
   assert.strictEqual(RG.model.nextElementId([], 'note'), 'note1');
+});
+
+function byId(a, b) { return a.id < b.id ? -1 : 1; }
+function edgeKeys(m) {
+  return m.edges.map(function (e) { return [e.from, e.to, e.op, e.label, e.style, e.width, e.color].join('|'); });
+}
+
+RG.samples.forEach(function (s) {
+  test('D2 round trip: "' + s.name + '"', function () {
+    var m = RG.parseDSL(s.text).model;
+    var r = RG.parseD2(RG.toD2(m));
+    assert.strictEqual(r.errors.length, 0);
+    assert.strictEqual(r.warnings.length, 0);
+    assert.deepStrictEqual(r.model.nodes.slice().sort(byId), m.nodes.slice().sort(byId));
+    assert.deepStrictEqual(edgeKeys(r.model), edgeKeys(m));
+    assert.deepStrictEqual(r.model.zones, m.zones);
+    assert.deepStrictEqual(r.model.notes, m.notes);
+    assert.deepStrictEqual([r.model.grid, r.model.theme, r.model.title, r.model.source], [m.grid, m.theme, m.title, m.source]);
+  });
+});
+
+test('D2 export: special characters, dark theme, id collisions', function () {
+  var m = RG.parseDSL('theme dark\ngrid 3x1\nnode label A1 "a"\nnode A2x B1 "x"\nnode a2x C1 "y"\nlabel -> A2x\nA2x -> a2x').model;
+  m.nodes[0].label = 'a$b "q" ' + BS + ' l1' + BS + 'nl2';
+  var d2 = RG.toD2(m);
+  assert.ok(d2.indexOf('"label":') !== -1, 'reserved word is quoted');
+  assert.ok(d2.indexOf('a2x_2') !== -1, 'case-insensitive duplicates are renamed');
+  var r = RG.parseD2(d2);
+  assert.strictEqual(r.errors.length, 0);
+  assert.strictEqual(r.model.theme, 'dark');
+  assert.strictEqual(r.model.nodes[0].id, 'label');
+  assert.strictEqual(r.model.nodes[0].label, m.nodes[0].label);
+  assert.strictEqual(r.model.edges.length, 2);
+});
+
+test('D2 import: hand-written D2 (containers, shapes, chains, auto layout)', function () {
+  var r = RG.parseD2([
+    'direction: right', 'user: 利用者 { shape: person }',
+    '社内: {', '  web: Web', '  api: API { style.stroke: red }', '  db: DB { shape: cylinder }', '  web -> api: call', '  api -> db', '}',
+    'user -> 社内.web -> 社内.api: HTTPS',
+    'cache: Cache; cache -- 社内.api { style: { stroke-dash: 3; stroke-width: 2 } }'
+  ].join('\n'));
+  assert.strictEqual(r.errors.length, 0);
+  assert.strictEqual(r.warnings.length, 0);
+  var m = r.model, n = {};
+  m.nodes.forEach(function (x) { n[x.id] = x; });
+  assert.strictEqual(m.nodes.length, 5);
+  assert.strictEqual(n.user.icon, 'user');
+  assert.strictEqual(n.db.icon, 'database');
+  assert.strictEqual(n.api.color, 'red');
+  assert.strictEqual(m.zones.length, 1);
+  assert.strictEqual(m.zones[0].label, '社内');
+  var z = m.zones[0].range;
+  ['web', 'api', 'db'].forEach(function (id) {
+    assert.ok(n[id].col >= z.c1 && n[id].col <= z.c2 && n[id].row >= z.r1 && n[id].row <= z.r2, id + ' inside zone');
+  });
+  assert.ok(n.user.col < n.web.col && n.web.col < n.api.col, 'direction right: layers run left to right');
+  assert.strictEqual(m.edges.length, 5);
+  var dashed = m.edges.filter(function (e) { return e.style === 'dashed'; })[0];
+  assert.strictEqual(dashed.op, '--');
+  assert.strictEqual(dashed.width, 2);
+  assert.strictEqual(RG.parseDSL(RG.serializeModel(m)).warnings.length, 0, 'no shared cells / out of grid');
+});
+
+test('D2 import: unsupported syntax warns, broken syntax errors, oversized diagram errors', function () {
+  var w = RG.parseD2('a -> b\n(a -> b)[0].style.stroke: red\nt: { shape: sql_table; id: int }');
+  assert.strictEqual(w.errors.length, 0);
+  assert.strictEqual(w.warnings.length, 2);
+  assert.strictEqual(w.model.nodes.length, 3);
+  assert.ok(RG.parseD2('a -> {\nb: "x').errors.length > 0);
+  assert.ok(RG.parseD2('a: {').errors.length > 0);
+  var wide = ''; for (var i = 0; i < 30; i++) wide += 'n' + i + '\n';
+  assert.strictEqual(RG.parseD2('direction: right\n' + wide).errors.length, 0);   // 30個は縦に積めるので収まる
+  var chain = ''; for (var j = 0; j < 40; j++) chain += 'c' + j + ' -> c' + (j + 1) + '\n';
+  assert.strictEqual(RG.parseD2(chain).errors.length, 1);                             // 41段は行数オーバー
+  assert.strictEqual(RG.parseD2('').errors.length, 0);
+});
+
+test('D2 colors map to the nearest palette name', function () {
+  var m = RG.parseD2('a: A { style.stroke: "#2563eb" }\nb: B { style.fill: "#fde68a" }\nc: C { style.stroke: "#888" }\nd: D { style.fill: green }').model;
+  assert.deepStrictEqual(m.nodes.map(function (n) { return n.color; }), ['blue', 'yellow', 'slate', 'green']);
 });
 
 if (failed) { console.log('\n' + failed + ' test(s) failed'); process.exit(1); }

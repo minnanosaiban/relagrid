@@ -36,6 +36,7 @@
     var exportPngPortraitBtn = document.getElementById('exportPngPortraitBtn');
     var exportJsonBtn = document.getElementById('exportJsonBtn');
     var exportDslBtn = document.getElementById('exportDslBtn');
+    var exportD2Btn = document.getElementById('exportD2Btn');
     var importBtn = document.getElementById('importBtn');
     var importFile = document.getElementById('importFile');
     var helpBtn = document.getElementById('helpBtn');
@@ -942,6 +943,10 @@
       downloadBlob('diagram.txt', new Blob([dslText.value], { type: 'text/plain' }));
     });
 
+    exportD2Btn.addEventListener('click', function () {
+      downloadBlob('diagram.d2', new Blob([RG.toD2(state.model)], { type: 'text/plain' }));
+    });
+
     // ---------- import ----------
     // 外部JSONを検証・正規化する。壊れた要素は捨て、数値・列挙値は範囲内に丸める。
     // 最後にDSLへ直列化して再パースし、パーサの検証（ID・グリッド範囲など）も通す。
@@ -1015,6 +1020,14 @@
             dslText.value = imported.text;
             commit(imported.model, { fromText: true, selection: null });
           } catch (e) { flash('JSONの読み込みに失敗しました'); }
+        } else if (/\.d2$/i.test(file.name)) {
+          var d2 = RG.parseD2(text);
+          if (d2.errors.length) flash('D2の読み込みに失敗しました: ' + (d2.errors[0].line ? d2.errors[0].line + '行目 ' : '') + d2.errors[0].message);
+          else {
+            dslText.value = d2.text;
+            commit(d2.model, { fromText: true, selection: null });
+            if (d2.warnings.length) flash('D2を読み込みました（注意 ' + d2.warnings.length + '件: ' + d2.warnings[0] + '）');
+          }
         } else {
           var result = RG.parseDSL(text);
           if (result.errors.length) flash('読み込んだファイルに構文エラーがあります (' + result.errors[0].line + '行目)');
