@@ -15,13 +15,19 @@ echo === Deploy relagrid to GitHub Pages ===
 cd /d "%~dp0"
 echo Current: %CD%
 
+rem  New files are never added automatically: stop and list them, so that
+rem  private notes left in this folder are not published by accident.
+set "NEWFILES="
+for /f "delims=" %%F in ('git ls-files --others --exclude-standard') do set "NEWFILES=1"
+if defined NEWFILES goto newfiles
+
 echo === Changes to be committed ===
 git status --short
 set /p CONFIRM=Commit and push these changes? [y/N]: 
 if /i not "%CONFIRM%"=="y" goto cancelled
 
 echo === Commit ^& Push to GitHub (main) ===
-git add .
+git add -u
 git commit -m "Update relagrid" || echo No changes to commit
 git push -u origin main
 if %errorlevel% neq 0 (
@@ -36,6 +42,16 @@ echo Live site: https://minnanosaiban.github.io/relagrid/
 echo (It may take about 1 minute for GitHub Pages to reflect changes.)
 pause
 exit /b 0
+
+:newfiles
+echo [STOP] New files found. Nothing was committed or pushed.
+git ls-files --others --exclude-standard
+echo.
+echo To publish a file:    git add "path/to/file"   then run this again.
+echo To keep it private:   move it out of this folder, or add its path to
+echo                       .git\info\exclude
+pause
+exit /b 1
 
 :cancelled
 echo Cancelled. Nothing was committed or pushed.
