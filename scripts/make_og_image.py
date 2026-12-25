@@ -50,10 +50,13 @@ def browser_frame(img):
     return d, (x0, y0, x1, y1)
 
 
-NODE_COLORS = ("#2563eb", "#475569", "#ea580c")
+# 枠・線・ノードは灰色系、焦点の1か所だけ赤（index.htmlのトップの図と同じ方針）
+NODE_COLOR = "#64748b"
+ACCENT = "#dc2626"
+ARROW = "#94a3b8"
 
 
-def arrow(d, p, q, color="#475569", r=26):
+def arrow(d, p, q, color=ARROW, r=26):
     import math
     ang = math.atan2(q[1] - p[1], q[0] - p[0])
     a = (p[0] + math.cos(ang) * r, p[1] + math.sin(ang) * r)
@@ -78,10 +81,10 @@ def draw_mock(img):
             d.ellipse([gx - 1, gy - 1, gx + 1, gy + 1], fill="#d7dade")
     a, b, c, e = (x0 + 100, y0 + 150), (x0 + 240, y0 + 110), (x0 + 380, y0 + 150), (x0 + 240, y0 + 250)
     # 点線の囲み（グループ）
-    d.rounded_rectangle([x0 + 40, y0 + 205, x0 + 440, y0 + 295], radius=14, outline="#2563eb", width=2)
-    arrow(d, a, b); arrow(d, b, c); arrow(d, a, e, "#ea580c"); arrow(d, e, c, "#ea580c")
-    node(d, a, NODE_COLORS[0], 56); node(d, b, NODE_COLORS[1], 48)
-    node(d, c, NODE_COLORS[2], 56); node(d, e, NODE_COLORS[0], 44)
+    d.rounded_rectangle([x0 + 40, y0 + 205, x0 + 440, y0 + 295], radius=14, outline="#cbd5e1", width=2)
+    arrow(d, a, b); arrow(d, b, c); arrow(d, a, e); arrow(d, e, c)
+    node(d, a, NODE_COLOR, 56); node(d, b, NODE_COLOR, 48)
+    node(d, c, ACCENT, 56); node(d, e, NODE_COLOR, 44)
 
 
 def make_large():
