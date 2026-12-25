@@ -1,9 +1,9 @@
 # docs/tech/relagrid.md「色が2層ある理由」の図（tomo/docs/img/relagrid-two-color-layers.svg）の元データ。
-# RelaGrid のテキスト欄に貼り付けて「SVG」で書き出す。
+# 関係図メーカーのテキスト欄に貼り付けて「SVG」で書き出す。
 # ノードIDに theme は使えない（予約語）ため、スイッチは sw と書いている。
 grid 4x3
 title "色は2層：画面はCSS変数、図はSVGの属性"
-source "relagrid 技術解説"
+source "関係図メーカー 技術解説"
 
 zone C1:D1 "画面の色：CSS変数（ページの中だけで効く）" color=blue
 zone C3:D3 "図の色：SVGの属性に値を直接書く" color=green

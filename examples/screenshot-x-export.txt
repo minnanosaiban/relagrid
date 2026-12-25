@@ -1,5 +1,5 @@
 # docs/tech/screenshot-x.md「書き出し」の図（tomo/docs/tech/img/screenshot-x-export-*.svg）の元データ。
-# RelaGrid のテキスト欄に貼り付けて「SVG」で書き出す（light / dark の2枚）。
+# 関係図メーカーのテキスト欄に貼り付けて「SVG」で書き出す（light / dark の2枚）。
 grid 5x3
 title "書き出し：原本は変えず、確かめてから作る"
 source "screenshot-x 技術解説"

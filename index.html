@@ -3,26 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RelaGrid ― グリッド関係図エディタ</title>
-<meta name="description" content="グリッドに人物や会社を置いて矢印でつなぐ関係図エディタ。PNG・SVGのほか、Xに投稿しやすい縦画像でも書き出せます。ブラウザだけで動作します。">
+<title>関係図メーカー</title>
+<meta name="description" content="グリッドに人物や会社を置いて矢印でつなぐ関係図作成アプリ。PNG・SVGのほか、Xに投稿しやすい縦画像でも書き出せます。ブラウザだけで動作します。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://minnanosaiban.github.io/relagrid/">
-<meta property="og:title" content="RelaGrid ― グリッド関係図エディタ">
-<meta property="og:description" content="グリッドに人物や会社を置いて矢印でつなぐ関係図エディタ。PNG・SVGのほか、Xに投稿しやすい縦画像でも書き出せます。ブラウザだけで動作します。">
+<meta property="og:title" content="関係図メーカー">
+<meta property="og:description" content="グリッドに人物や会社を置いて矢印でつなぐ関係図作成アプリ。PNG・SVGのほか、Xに投稿しやすい縦画像でも書き出せます。ブラウザだけで動作します。">
 <!-- og:imageは正方形を1枚目に置く（多くのクローラーは1枚目だけを使い、小さい枠では中央を正方形に切り抜くため。
      横長は2枚目）。Twitterはtwitter:image（別タグ）を見るので横長のまま表示される。画像は scripts/make_og_image.py で再生成できる -->
-<meta property="og:image" content="https://minnanosaiban.github.io/relagrid/og-image-square.png">
+<meta property="og:image" content="https://minnanosaiban.github.io/relagrid/og-image-square.png?v=2">
 <meta property="og:image:width" content="630">
 <meta property="og:image:height" content="630">
 <meta property="og:image:type" content="image/png">
-<meta property="og:image" content="https://minnanosaiban.github.io/relagrid/og-image-large.png?v=2">
+<meta property="og:image" content="https://minnanosaiban.github.io/relagrid/og-image-large.png?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:type" content="image/png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="RelaGrid ― グリッド関係図エディタ">
-<meta name="twitter:description" content="グリッドに人物や会社を置いて矢印でつなぐ関係図エディタ。PNG・SVGのほか、Xに投稿しやすい縦画像でも書き出せます。ブラウザだけで動作します。">
-<meta name="twitter:image" content="https://minnanosaiban.github.io/relagrid/og-image-large.png?v=2">
+<meta name="twitter:title" content="関係図メーカー">
+<meta name="twitter:description" content="グリッドに人物や会社を置いて矢印でつなぐ関係図作成アプリ。PNG・SVGのほか、Xに投稿しやすい縦画像でも書き出せます。ブラウザだけで動作します。">
+<meta name="twitter:image" content="https://minnanosaiban.github.io/relagrid/og-image-large.png?v=3">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.png" sizes="192x192">
 <link rel="icon" href="favicon.ico" sizes="48x48">
@@ -34,7 +34,7 @@
 <header class="hero">
   <div class="hero-inner">
     <div class="hero-left">
-      <h1 class="hero-title">RelaGrid</h1>
+      <h1 class="hero-title">関係図メーカー</h1>
       <p class="hero-desc">グリッドに置いて、矢印でつなぐ。</p>
       <button type="button" id="helpBtn" class="btn-outline hero-cta">? AIを利用する方法</button>
       <div class="hero-shortcuts">
@@ -177,7 +177,7 @@
 
     <hr>
 
-    <h2>RelaGrid DSL 構文</h2>
+    <h2>関係図メーカーの書き方（DSL）</h2>
     <pre>grid 4x3                 # 列x行のグリッドサイズ
 theme dark                # light | dark (省略時 light)
 title "図のタイトル"        # 上部に表示（任意）。長いと自動で折り返す
@@ -204,7 +204,7 @@ note api "SLA 99.95%\np99&lt;200ms" pos=bottom
 <script src="js/model.js?v=7"></script>
 <script src="js/parser.js?v=7"></script>
 <script src="js/serializer.js?v=7"></script>
-<script src="js/d2.js?v=7"></script>
+<script src="js/d2.js?v=8"></script>
 <script src="js/renderer.js?v=7"></script>
 <script src="js/samples.js?v=9"></script>
 <script src="js/app.js?v=7"></script>
@@ -215,13 +215,13 @@ note api "SLA 99.95%\np99&lt;200ms" pos=bottom
 
   (function () {
     var promptText = [
-      'RelaGridという、テキストで関係図を書けるツールの記法（DSL）で、下記の内容を関係図にしてください。',
+      '「関係図メーカー」という、テキストで関係図を書けるツールの記法（DSL）で、下記の内容を関係図にしてください。',
       '出力は```で囲んだDSLコードだけにしてください。説明文は不要です。',
       '',
       '【内容】',
       '（ここに関係図にしたい内容を書いてください）',
       '',
-      '【RelaGridのDSL構文】',
+      '【関係図メーカーのDSL構文】',
       'grid <列数>x<行数>          例: grid 6x4',
       'theme light|dark            省略時 light',
       'title "図のタイトル"         任意。上部に表示（長いと自動で折り返す）',

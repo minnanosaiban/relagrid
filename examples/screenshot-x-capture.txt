@@ -1,5 +1,5 @@
 # docs/tech/screenshot-x.md「取得の流れ」の図（tomo/docs/tech/img/screenshot-x-capture-*.svg）の元データ。
-# RelaGrid のテキスト欄に貼り付けて「SVG」で書き出す（light / dark の2枚）。
+# 関係図メーカーのテキスト欄に貼り付けて「SVG」で書き出す（light / dark の2枚）。
 grid 5x2
 title "取得の流れ：集めてから、1件ずつ開いて撮る"
 source "screenshot-x 技術解説"

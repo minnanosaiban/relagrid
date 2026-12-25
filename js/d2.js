@@ -102,7 +102,7 @@
     if (theme === 'dark') meta0.push('theme=dark');
     if (model.textScale && model.textScale !== 1) meta0.push('textscale=' + model.textScale);
     if (model.source) meta0.push('source=' + encodeURIComponent(model.source));
-    out.push('# RelaGrid から書き出した D2。「# rg:」の行は、RelaGrid で読み戻すための位置情報なので消してもよい');
+    out.push('# 関係図メーカーから書き出した D2。「# rg:」の行は、関係図メーカーで読み戻すための位置情報なので消してもよい');
     out.push('# rg: ' + meta0.join(' '));
     out.push('direction: ' + (model.grid.cols > model.grid.rows ? 'right' : 'down'));
     if (theme === 'dark') {

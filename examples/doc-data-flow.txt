@@ -1,8 +1,8 @@
 # docs/tech/relagrid.md「全体の構成」の図（tomo/docs/img/relagrid-data-flow.svg）の元データ。
-# RelaGrid のテキスト欄に貼り付けて「SVG」で書き出す。
+# 関係図メーカーのテキスト欄に貼り付けて「SVG」で書き出す。
 grid 4x2
 title "データの流れ：モデルがすべての真ん中"
-source "relagrid 技術解説"
+source "関係図メーカー 技術解説"
 
 zone A1:B1 "テキスト側" color=slate
 zone C1:C1 "唯一の状態" color=blue

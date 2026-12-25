@@ -1,5 +1,5 @@
 # docs/tech/court-calendar.md「全体の構成」の図（tomo/docs/img/court-calendar-architecture.svg）の元データ。
-# RelaGrid のテキスト欄に貼り付けて「SVG」で書き出す。
+# 関係図メーカーのテキスト欄に貼り付けて「SVG」で書き出す。
 grid 4x3
 title "応援傍聴ナビの全体像：Cloudflare の中で完結する"
 source "court-calendar 技術解説"

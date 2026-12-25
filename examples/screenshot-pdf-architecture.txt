@@ -1,5 +1,5 @@
 # docs/tech/screenshot-pdf.md「全体の構成」の図（tomo/docs/tech/img/screenshot-pdf-architecture-*.svg）の元データ。
-# RelaGrid のテキスト欄に貼り付けて「SVG」で書き出す（light / dark の2枚）。
+# 関係図メーカーのテキスト欄に貼り付けて「SVG」で書き出す（light / dark の2枚）。
 grid 4x2
 title "全体像：処理はすべてスマホのブラウザの中"
 source "screenshot-pdf 技術解説"

@@ -10,10 +10,10 @@ FONT_PATH = r"C:\Windows\Fonts\meiryo.ttc"
 FONT_BOLD_PATH = r"C:\Windows\Fonts\meiryob.ttc"
 OUT_DIR = Path(__file__).resolve().parent.parent
 
-TITLE = "RelaGrid"
+TITLE = "関係図メーカー"
 DESC_LINES = ["グリッドに置いて、", "矢印でつなぐ。"]
 SUB_LINE = "関係図をブラウザだけで。Xに投稿しやすい縦画像も"
-SQUARE_LINES = ["関係図", "エディタ"]
+SQUARE_LINES = ["関係図", "メーカー"]
 URL = "minnanosaiban.github.io/relagrid"
 
 BG = "#fafafa"

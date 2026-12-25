@@ -1,8 +1,8 @@
 # docs/tech/relagrid.md「外から来るデータは「信用できない入力」として扱う」の図（tomo/docs/img/relagrid-input-gate.svg）の元データ。
-# RelaGrid のテキスト欄に貼り付けて「SVG」で書き出す。
+# 関係図メーカーのテキスト欄に貼り付けて「SVG」で書き出す。
 grid 4x3
 title "外から来るデータは、パーサーの関門を通す"
-source "relagrid 技術解説"
+source "関係図メーカー 技術解説"
 
 zone A1:A3 "外から来るもの" color=orange
 zone D2:D2 "検証済み" color=green
